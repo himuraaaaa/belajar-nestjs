@@ -1,26 +1,42 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { UpdateCategoryDto } from './dto/update-category.dto.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class CategoriesService {
-  create(createCategoryDto: CreateCategoryDto) {
-    return 'This action adds a new category';
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(createCategoryDto: CreateCategoryDto) {
+    return this.prisma.client.orm.public.Category.create(createCategoryDto);
   }
 
-  findAll() {
-    return `This action returns all categories`;
+  async findAll() {
+    return this.prisma.client.orm.public.Category
+      .include('books')
+      .all();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} category`;
+  async findOne(id: number) {
+    const category = await this.prisma.client.orm.public.Category
+      .include('books')
+      .first({ id });
+    if (!category) {
+      throw new NotFoundException(`Kategori dengan ID ${id} tidak ditemukan`);
+    }
+    return category;
   }
 
-  update(id: number, updateCategoryDto: UpdateCategoryDto) {
-    return `This action updates a #${id} category`;
+  async update(id: number, updateCategoryDto: UpdateCategoryDto) {
+    await this.findOne(id); // Pastikan kategori ada sebelum melakukan update
+    return this.prisma.client.orm.public.Category
+      .where({ id })
+      .update(updateCategoryDto);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} category`;
+  async remove(id: number) {
+    await this.findOne(id); // Pastikan kategori ada sebelum melakukan delete
+    await this.prisma.client.orm.public.Category.where({ id }).delete();
+    return { message: `Kategori dengan ID ${id} berhasil dihapus` };
   }
 }

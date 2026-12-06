@@ -7,16 +7,36 @@ import { PrismaService } from '../prisma/prisma.service.js';
 export class BooksService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private async validateCategory(categoryId?: number | null) {
+    if (categoryId !== undefined && categoryId !== null) {
+      const category = await this.prisma.client.orm.public.Category.first({ 
+        id: categoryId 
+      });
+
+      if (!category) {
+        throw new NotFoundException(
+          `Kategori dengan ID ${categoryId} tidak ditemukan`
+        );
+      }
+    }
+  }
+
+
   async create(createBookDto: CreateBookDto) {
+    await this.validateCategory(createBookDto.categoryId);
     return this.prisma.client.orm.public.Book.create(createBookDto);
   }
   
   async findAll() {
-    return this.prisma.client.orm.public.Book.all();
+    return this.prisma.client.orm.public.Book
+      .include('category')
+      .all();
   }
 
   async findOne(id: number) {
-    const book = await this.prisma.client.orm.public.Book.first({ id });
+    const book = await this.prisma.client.orm.public.Book
+      .include('category')
+      .first({ id });
     if (!book) {
       throw new NotFoundException(`Buku dengan ID ${id} tidak ditemukan`);
     }
@@ -26,6 +46,7 @@ export class BooksService {
 
   async update(id: number, updateBookDto: UpdateBookDto) {
     await this.findOne(id); // Pastikan buku ada sebelum melakukan update
+    await this.validateCategory(updateBookDto.categoryId);
     return this.prisma.client.orm.public.Book
       .where({ id })
       .update(updateBookDto);

@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsNumber, Min } from 'class-validator';
+import { IsString, IsNotEmpty, IsNumber, Min, IsOptional } from 'class-validator';
 
 export class CreateBookDto {
     @IsString()
@@ -12,4 +12,8 @@ export class CreateBookDto {
     @IsNumber()
     @Min(1900, {message: `Tahun terbit harus lebih besar dari 1900`})
     year: number;
+
+    @IsNumber()
+    @IsOptional()
+    categoryId?: number;
 }
