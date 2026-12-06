@@ -1,132 +1,339 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Belajar NestJS dari Fundamental
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Panduan ini adalah catatan praktis untuk memulai proyek backend baru dengan **NestJS, TypeScript, PostgreSQL, dan Prisma 8**. Contoh yang dipakai adalah REST API sederhana untuk mengelola buku.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Gunakan urutan belajarnya seperti ini:
 
-## Description
+1. Siapkan proyek dan database.
+2. Kenali alur request di NestJS.
+3. Definisikan model data di Prisma contract.
+4. Buat endpoint CRUD.
+5. Jalankan dan uji aplikasi.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## 1. Prasyarat
 
-## Project setup
+- Node.js **22.12 atau lebih baru**. NestJS dan Prisma 8 menggunakan paket ESM.
+- npm.
+- PostgreSQL **18** untuk konfigurasi contract pada contoh ini (`postgres18` di `prisma.config.ts`).
+- Editor kode, misalnya VS Code.
+
+> Jika memakai versi PostgreSQL lain, sesuaikan `requiredCapabilities` di `prisma.config.ts` dan pastikan contract yang digunakan kompatibel.
+
+## 2. Membuat proyek baru
+
+Buat proyek NestJS dan pilih npm sebagai package manager:
 
 ```bash
-$ npm install
+npx @nestjs/cli new nama-proyek
+cd nama-proyek
 ```
 
-## Compile and run the project
+Inisialisasi Prisma 8 untuk PostgreSQL dari folder proyek:
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npx prisma@latest orm init --yes --target postgres --authoring psl
 ```
 
-## Run tests
+Perintah tersebut menyiapkan konfigurasi Prisma, contract awal, runtime `db.ts`, dependensi, dan script untuk emit contract. Sesudah inisialisasi, cek `package.json` dan jalankan:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install
 ```
 
-## Deployment
+Jika membuat proyek dengan cara lain atau memilih versi paket secara manual, jangan mencampur versi paket Prisma 8. Ikuti versi yang dibuat oleh `prisma orm init`.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## 3. Menjalankan proyek ini
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Jika repository ini sudah di-clone:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm install
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Salin `.env.example` menjadi `.env`, lalu isi URL PostgreSQL yang valid.
 
-## Observability
+PowerShell:
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+```powershell
+Copy-Item .env.example .env
+```
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+macOS/Linux:
 
 ```bash
-$ npx @nestjs/observe link
+cp .env.example .env
 ```
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+Contoh isi `.env`:
 
-Or do it by hand:
+```dotenv
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/NAMA_DATABASE"
+```
+
+Buat database PostgreSQL terlebih dahulu melalui `psql`, pgAdmin, atau alat yang biasa digunakan. Jangan commit `.env` atau membagikan URL database karena dapat berisi kredensial.
+
+Contract dan runtime ada di `src/prisma/`. Untuk database lokal baru yang masih kosong, terapkan contract saat ini:
 
 ```bash
-$ npm install @nestjs/observe
+npx prisma db init
 ```
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
+Kemudian jalankan server dalam mode watch:
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+```bash
+npm run start:dev
+```
 
-## Resources
+Server menggunakan port `3000` secara default. Port dapat diubah lewat variabel `PORT`.
 
-Check out a few resources that may come in handy when working with NestJS:
+## 4. Struktur dasar proyek
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```text
+src/
+  main.ts                    # bootstrap aplikasi dan konfigurasi global
+  app.module.ts              # root module
+  app.controller.ts          # contoh route /
+  app.service.ts             # contoh business logic
+  books/
+    books.module.ts          # modul fitur buku
+    books.controller.ts      # route HTTP /books
+    books.service.ts         # business logic dan query database
+    dto/
+      create-book.dto.ts     # validasi payload untuk membuat buku
+      update-book.dto.ts     # payload update, seluruh field opsional
+  prisma/
+    contract.prisma          # sumber model data
+    contract.json            # artefak hasil emit; jangan edit manual
+    contract.d.ts            # tipe hasil emit; jangan edit manual
+    db.ts                    # client Prisma 8
+    prisma.module.ts         # provider database NestJS
+    prisma.service.ts        # wrapper client untuk dependency injection
+prisma.config.ts             # konfigurasi contract dan target database
+migrations/                  # snapshot dan migration Prisma 8
+```
 
-## Support
+## 5. Fundamental NestJS
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Alur sederhananya:
 
-## Stay in touch
+```text
+HTTP request -> Controller -> Service -> Prisma client -> PostgreSQL
+```
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+### Module
 
-## License
+Module mengelompokkan controller dan provider sebuah fitur. Contohnya `BooksModule` mendaftarkan `BooksController` dan `BooksService`. Root module di `app.module.ts` menggabungkan module aplikasi.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Controller
+
+Controller memetakan URL dan HTTP method ke fungsi aplikasi. Contohnya `@Get()`, `@Post()`, `@Patch(':id')`, dan `@Delete(':id')` pada `BooksController`.
+
+Controller sebaiknya menangani HTTP: membaca parameter/body dan memanggil service. Aturan bisnis dan akses database diletakkan di service.
+
+### Service dan dependency injection
+
+Service ditandai dengan `@Injectable()`. NestJS membuat instance-nya dan menyuntikkan dependency melalui constructor:
+
+```typescript
+constructor(private readonly prisma: PrismaService) {}
+```
+
+Provider harus didaftarkan atau diekspor oleh module yang sesuai. Di contoh ini, `PrismaModule` mengekspor `PrismaService` sebagai provider global.
+
+### DTO dan validasi
+
+DTO (Data Transfer Object) mendefinisikan bentuk data yang boleh masuk melalui request. `CreateBookDto` memakai decorator `class-validator`; contohnya `@IsString()`, `@IsNotEmpty()`, dan `@Min(1900)`.
+
+`main.ts` memasang `ValidationPipe` global dengan:
+
+- `whitelist: true` untuk membuang field yang tidak punya decorator validasi.
+- `forbidNonWhitelisted: true` untuk menolak request yang mengandung field asing.
+
+Kirim `year` sebagai angka JSON, bukan string:
+
+```json
+{
+  "title": "Belajar NestJS",
+  "author": "Nama Penulis",
+  "year": 2025
+}
+```
+
+## 6. Contract dan Prisma 8
+
+Prisma 8 di proyek ini menggunakan **contract-first**. Sumber model data adalah `src/prisma/contract.prisma`; tipe query dan artefak runtime dihasilkan dari file ini.
+
+Contoh model buku:
+
+```prisma
+// use prisma-8
+
+model Book {
+  id        Int      @id @default(autoincrement())
+  title     String
+  author    String
+  year      Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+}
+```
+
+Setelah mengubah `contract.prisma`, generate ulang artefaknya:
+
+```bash
+npx prisma contract emit
+```
+
+Jangan mengedit `contract.json` atau `contract.d.ts` secara manual; keduanya dihasilkan dari contract. Untuk database lokal yang boleh disesuaikan tanpa menyimpan riwayat migration, gunakan:
+
+```bash
+npx prisma db update --dry-run
+npx prisma db update
+```
+
+Untuk production, perubahan database harus melalui migration yang ditinjau:
+
+```bash
+npx prisma migration plan --name deskripsi_perubahan
+npx prisma db migrate
+```
+
+Jangan gunakan `db update` untuk production yang wajib menjaga riwayat perubahan dengan migration. Jangan reset atau drop database untuk memperbaiki masalah contract atau migration.
+
+### Prisma client
+
+`src/prisma/db.ts` membuat client PostgreSQL satu kali. `PrismaService` mengekspos client tersebut ke NestJS melalui dependency injection. Service buku kemudian memakai ORM Prisma 8:
+
+```typescript
+this.prisma.client.orm.public.Book
+```
+
+Model tidak berada dalam namespace eksplisit, sehingga di PostgreSQL modelnya berada pada schema `public`. Karena itu aksesnya adalah `orm.public.Book`, bukan `orm.Book`.
+
+Contoh query yang dipakai:
+
+```typescript
+// Buat satu buku
+db.orm.public.Book.create({ title, author, year });
+
+// Ambil semua buku
+db.orm.public.Book.all();
+
+// Cari satu buku berdasarkan id
+db.orm.public.Book.first({ id });
+
+// Update dan delete harus memakai filter
+db.orm.public.Book.where({ id }).update({ title });
+db.orm.public.Book.where({ id }).delete();
+```
+
+Di service yang sebenarnya, query dibuat melalui `this.prisma.client` dan operasi asynchronous ditunggu dengan `await` bila hasilnya perlu diperiksa sebelum dikembalikan.
+
+## 7. REST API buku
+
+| Method | Endpoint | Fungsi |
+| --- | --- | --- |
+| `POST` | `/books` | Membuat buku |
+| `GET` | `/books` | Mengambil semua buku |
+| `GET` | `/books/:id` | Mengambil satu buku |
+| `PATCH` | `/books/:id` | Mengubah sebagian data buku |
+| `DELETE` | `/books/:id` | Menghapus buku |
+
+Swagger tersedia di:
+
+```text
+http://localhost:3000/api
+```
+
+Contoh request untuk membuat buku:
+
+```http
+POST http://localhost:3000/books
+Content-Type: application/json
+```
+
+```json
+{
+  "title": "Belajar NestJS",
+  "author": "Nama Penulis",
+  "year": 2025
+}
+```
+
+Contoh lain:
+
+```http
+GET    http://localhost:3000/books
+GET    http://localhost:3000/books/1
+PATCH  http://localhost:3000/books/1
+DELETE http://localhost:3000/books/1
+```
+
+Body untuk `PATCH` boleh berisi sebagian field, misalnya:
+
+```json
+{
+  "year": 2026
+}
+```
+
+Jika ID tidak ditemukan, service melempar `NotFoundException`, yang dikirim NestJS sebagai HTTP `404`.
+
+## 8. Menambah fitur baru
+
+Gunakan pola yang sama untuk fitur baru, misalnya `authors`:
+
+1. Tambahkan atau ubah model di `src/prisma/contract.prisma`.
+2. Jalankan `npx prisma contract emit`.
+3. Terapkan perubahan contract ke database dengan workflow yang sesuai: `db update` untuk database development atau migration untuk production.
+4. Buat module, controller, service, dan DTO. Nest CLI dapat membuat kerangka awal:
+
+   ```bash
+   npx nest generate module authors
+   npx nest generate controller authors
+   npx nest generate service authors
+   ```
+
+5. Daftarkan module baru pada `AppModule` bila belum otomatis.
+6. Inject service ke controller, dan inject dependency database ke service.
+7. Tambahkan test untuk perilaku baru.
+
+Pisahkan validasi request (DTO), HTTP routing (controller), business logic (service), dan akses data (Prisma client).
+
+## 9. Perintah yang sering dipakai
+
+| Tujuan | Perintah |
+| --- | --- |
+| Install dependency | `npm install` |
+| Jalankan development server | `npm run start:dev` |
+| Build TypeScript | `npm run build` |
+| Jalankan hasil build | `npm run start:prod` |
+| Jalankan unit test | `npm test` |
+| Jalankan end-to-end test | `npm run test:e2e` |
+| Emit Prisma contract | `npx prisma contract emit` |
+| Verifikasi database sesuai contract | `npx prisma db verify` |
+
+## 10. Catatan ESM dan troubleshooting
+
+Proyek ini dikonfigurasi sebagai ESM. Untuk import file lokal di TypeScript, gunakan ekstensi `.js`, misalnya:
+
+```typescript
+import { AppModule } from './app.module.js';
+```
+
+TypeScript tetap dapat menemukan file `.ts` sumbernya, sementara Node.js membutuhkan ekstensi `.js` saat menjalankan hasil build. Menghilangkan ekstensi dapat menyebabkan `ERR_MODULE_NOT_FOUND` meskipun proses compile melaporkan nol error.
+
+Masalah umum lainnya:
+
+- **Gagal konek database:** pastikan PostgreSQL sedang berjalan, database sudah dibuat, dan `DATABASE_URL` di `.env` benar.
+- **Model tidak dikenali TypeScript:** jalankan `npx prisma contract emit` setelah mengubah contract.
+- **Validasi `year` gagal:** kirim angka JSON, misalnya `2025`, bukan string `"2025"`.
+- **Error query saat database belum disiapkan:** terapkan contract ke database dengan workflow yang sesuai sebelum memakai endpoint CRUD.
+- **Field request ditolak:** periksa DTO; dengan `forbidNonWhitelisted`, field tanpa decorator validasi tidak diterima.
+
+## Referensi
+
+- [Dokumentasi NestJS](https://docs.nestjs.com/)
+- [Dokumentasi validasi NestJS](https://docs.nestjs.com/techniques/validation)
+- [Dokumentasi Swagger NestJS](https://docs.nestjs.com/openapi/introduction)
+- [Prisma 8 di proyek ini](./prisma-8.md)
