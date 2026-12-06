@@ -17,6 +17,7 @@ async function bootstrap() {
     .setTitle('Belajar NestJS API')
     .setDescription('Dokumen Rest API Buku')
     .setVersion('1.0')
+    .addBearerAuth()
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
