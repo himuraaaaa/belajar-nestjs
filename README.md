@@ -333,6 +333,7 @@ Masalah umum lainnya:
 
 ## Referensi
 
+- [Belajar NestJS Tahap 2: Autentikasi dengan JWT](./README-TAHAP-2.md)
 - [Dokumentasi NestJS](https://docs.nestjs.com/)
 - [Dokumentasi validasi NestJS](https://docs.nestjs.com/techniques/validation)
 - [Dokumentasi Swagger NestJS](https://docs.nestjs.com/openapi/introduction)
